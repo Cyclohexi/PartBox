@@ -12,6 +12,7 @@
 [![MCP](https://img.shields.io/badge/MCP-JSON--RPC%202.0-7C3AED?style=flat-square)](https://modelcontextprotocol.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](#-quick-start)
 [![Tests](https://img.shields.io/badge/Pytest-17%2F17%20Passing-16A34A?style=flat-square)](#-automated-tests)
+[![Built with Google Antigravity](https://img.shields.io/badge/Built%20with-Google%20Antigravity-4285F4?style=flat-square&logo=google&logoColor=white)](https://github.com/google-antigravity)
 [![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](./LICENSE)
 
 <br />
@@ -155,6 +156,12 @@ python -m pytest -v
 ```
 
 Covers multi-tenant isolation, BOM assembly/disassembly, cross-kit merge protection, `manuals_only` backfill, `Ctrl+Z` Memento undo, and MCP ingestion workflows (`17/17 passing`).
+
+---
+
+## Acknowledgments
+
+Product vision, UX direction, and engineering decisions were led by the author, built in collaboration with **[Google Antigravity](https://github.com/google-antigravity)** across full-stack iteration, MCP integration, automated testing, and deployment workflows.
 
 ---
 

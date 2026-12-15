@@ -12,6 +12,7 @@
 [![MCP](https://img.shields.io/badge/MCP-JSON--RPC%202.0-7C3AED?style=flat-square)](https://modelcontextprotocol.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](#-docker-compose-一键部署推荐)
 [![Tests](https://img.shields.io/badge/Pytest-17%2F17%20Passing-16A34A?style=flat-square)](#-自动化测试)
+[![Built with Google Antigravity](https://img.shields.io/badge/Built%20with-Google%20Antigravity-4285F4?style=flat-square&logo=google&logoColor=white)](https://github.com/google-antigravity)
 [![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](./LICENSE)
 
 <br />
@@ -179,6 +180,12 @@ python -m pytest -v
 ```
 
 覆盖多租户数据隔离、BOM 装配与拆机回滚、跨套装合并隔离、`manuals_only` 补传、备忘录 `Ctrl+Z` 恢复与 MCP 核心流程（17/17 全部通过）。
+
+---
+
+## 致谢
+
+本项目由作者主导产品需求、交互设计与工程决策，并与 **[Google Antigravity](https://github.com/google-antigravity)** 协作完成前后端迭代、MCP 协议集成、自动化测试与部署配置。
 
 ---
 
