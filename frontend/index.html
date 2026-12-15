@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PartBox v3.4 — 硬件复用资产池与电赛协同工作台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261215z8" />
+</head>
+<body>
+  <!-- 精简线性图标库（Lucide 风格，1.8px 单色描边，零外部 CDN 依赖） -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ic-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="ic-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="ic-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="ic-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="ic-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="ic-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="ic-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="ic-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="ic-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+    <symbol id="ic-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="ic-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="ic-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="ic-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+    <symbol id="ic-flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+    <symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">PB</span>
+          <span class="brand-name">PartBox</span>
+          <span class="version-pill">v3.4</span>
+        </div>
+        <nav class="nav-tabs" aria-label="主功能视图">
+          <button type="button" class="nav-tab active" data-view="inventory"><svg class="ui-icon" aria-hidden="true"><use href="#ic-box"/></svg>硬件资产库</button>
+          <button type="button" class="nav-tab" data-view="projects"><svg class="ui-icon" aria-hidden="true"><use href="#ic-layers"/></svg>项目装配 &amp; 拆机</button>
+          <button type="button" class="nav-tab" data-view="advisor"><svg class="ui-icon" aria-hidden="true"><use href="#ic-sparkles"/></svg>AI 硬件顾问</button>
+          <button type="button" class="nav-tab" data-view="team"><svg class="ui-icon" aria-hidden="true"><use href="#ic-users"/></svg>电赛小队</button>
+          <button type="button" class="nav-tab" data-view="logs"><svg class="ui-icon" aria-hidden="true"><use href="#ic-activity"/></svg>资产动态</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="auth-user-pill" type="button" class="user-switcher user-pill-btn" title="点击打开个人中心（修改密码 / 退出登录）">
+          <span id="auth-user-label">未登录</span>
+        </button>
+        <div id="admin-act-as-wrap" class="user-switcher hidden" title="管理员调试视角（可切换任意账号）">
+          <span id="admin-act-as-badge" style="display:inline-flex;align-items:center;gap:4px;"><svg class="ui-icon" aria-hidden="true"><use href="#ic-shield"/></svg>视角</span>
+          <select id="admin-act-as-select" class="user-select" aria-label="管理员切换调试视角"></select>
+          <button id="btn-admin-cycle-user" type="button" class="btn-mini chip-indigo" title="在所有成员账号之间一键轮流切换调试"><svg class="ui-icon" aria-hidden="true"><use href="#ic-repeat"/></svg>轮切</button>
+        </div>
+        <button id="btn-open-admin" type="button" class="btn btn-indigo hidden"><svg class="ui-icon" aria-hidden="true"><use href="#ic-shield"/></svg>账号管理</button>
+        <button id="btn-open-auth" type="button" class="btn btn-ghost hidden">登录 / 注册</button>
+        <button id="btn-undo" type="button" class="btn btn-ghost" disabled title="撤回上一步操作 (Ctrl+Z)"><svg class="ui-icon" aria-hidden="true"><use href="#ic-undo"/></svg>撤回</button>
+        <button id="btn-open-settings" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-sliders"/></svg>AI &amp; MCP</button>
+        <button id="btn-open-new-kit" type="button" class="btn btn-indigo">+ 新建套装</button>
+        <button id="btn-open-new-part" type="button" class="btn btn-primary">+ 入库硬件</button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- 视图 1：硬件资产库 -->
+      <section id="view-inventory" class="view-section">
+        <div class="inventory-layout">
+          <aside id="kpi-strip" class="kpi-sidebar" aria-label="硬件资产统计"></aside>
+          <div class="inventory-main">
+            <!-- 范围与自定义分组栏 -->
+            <div class="toolbar-card column-gap">
+              <div class="toolbar-row">
+                <div class="segmented" role="group" aria-label="资产池范围">
+                  <button type="button" class="seg-btn active" data-scope="team"><svg class="ui-icon" aria-hidden="true"><use href="#ic-users"/></svg>队友共享硬件池</button>
+                  <button type="button" class="seg-btn" data-scope="mine"><svg class="ui-icon" aria-hidden="true"><use href="#ic-user"/></svg>仅看我的硬件</button>
+                </div>
+                <div class="search-box">
+                  <input id="inv-search" class="field-input" type="search" placeholder="按名称、型号、立创编号(Cxxxx)、硬件手册或物主搜索（按 / 聚焦）…" aria-label="搜索硬件" />
+                </div>
+                <label class="toggle-chip">
+                  <input id="inv-avail-only" type="checkbox" />
+                  <span>仅看空闲可复用</span>
+                </label>
+                <label class="toggle-chip">
+                  <input id="inv-group-by-kit" type="checkbox" checked />
+                  <span>按套装折叠</span>
+                </label>
+              </div>
+
+              <div class="group-bar">
+                <span class="group-bar-label">自定义分组：</span>
+                <div id="group-pills" class="group-pills"></div>
+                <button id="btn-open-new-group" type="button" class="btn-mini">编辑分组</button>
+              </div>
+            </div>
+
+            <div id="subview-list" class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>硬件名称 / 型号 / 立创编号</th>
+                    <th>自定义分组</th>
+                    <th>物主</th>
+                    <th>空闲 / 总数</th>
+                    <th>价格</th>
+                    <th>硬件手册</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="parts-tbody"></tbody>
+              </table>
+              <div id="parts-empty" class="empty-state hidden">没有符合当前条件的硬件记录。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 2：项目装配 & 一键拆机 -->
+      <section id="view-projects" class="view-section hidden">
+        <div class="projects-layout">
+          <aside class="projects-sidebar">
+            <div class="section-header-row">
+              <h2>原型 / 电赛项目</h2>
+              <button id="btn-open-new-project" type="button" class="btn-mini">+ 新建项目</button>
+            </div>
+            <ul id="project-list" class="project-list"></ul>
+          </aside>
+
+          <div id="project-detail-pane" class="project-detail-pane">
+            <div id="project-empty" class="empty-state">请在左侧选择或新建一个项目。</div>
+            <div id="project-content" class="hidden">
+              <div class="project-header-card">
+                <div>
+                  <div class="project-title-row">
+                    <h1 id="proj-title"></h1>
+                    <span id="proj-status-badge" class="status-pill"></span>
+                  </div>
+                  <p id="proj-desc" class="subtitle"></p>
+                </div>
+                <div class="project-actions">
+                  <button id="btn-add-bom" type="button" class="btn btn-ghost">+ 添加 BOM 物料</button>
+                  <button id="btn-assemble-bom" type="button" class="btn btn-emerald" title="锁定空闲硬件用于本项目，绝不扣减总库存"><svg class="ui-icon" aria-hidden="true"><use href="#ic-wrench"/></svg>一键装配占用</button>
+                  <button id="btn-disassemble-bom" type="button" class="btn btn-indigo" title="做完拆掉作品，把硬件全量释放回空闲池"><svg class="ui-icon" aria-hidden="true"><use href="#ic-rotate-ccw"/></svg>完结并拆机回库</button>
+                  <button id="btn-export-md" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-download"/></svg>缺料单 (MD)</button>
+                  <button id="btn-export-csv" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-download"/></svg>缺料单 (CSV)</button>
+                  <button id="btn-delete-project" type="button" class="btn btn-danger-ghost">删除</button>
+                </div>
+              </div>
+
+              <div id="bom-summary-strip" class="kpi-strip"></div>
+
+              <div class="table-card">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>器件名称 / 规格 / 立创编号</th>
+                      <th>复用状态</th>
+                      <th>物主</th>
+                      <th>需求 / 已装配</th>
+                      <th>空闲 / 总资产</th>
+                      <th>缺口 / 参考预算</th>
+                      <th>备注</th>
+                      <th class="col-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bom-tbody"></tbody>
+                </table>
+                <div id="bom-empty" class="empty-state hidden">该项目暂未添加 BOM 物料，可通过「+ 添加 BOM 物料」或从「AI 硬件顾问」一键导入。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 3：AI 硬件复用审查 & 灵感顾问 -->
+      <section id="view-advisor" class="view-section hidden">
+        <div class="advisor-header-card">
+          <div class="segmented" role="group" aria-label="AI 顾问模式">
+            <button type="button" class="seg-btn active" data-advisor-tab="review"><svg class="ui-icon" aria-hidden="true"><use href="#ic-search"/></svg>项目硬件复用审查</button>
+            <button type="button" class="seg-btn" data-advisor-tab="inspire"><svg class="ui-icon" aria-hidden="true"><use href="#ic-lightbulb"/></svg>现有硬件灵感生成</button>
+          </div>
+          <div class="advisor-controls">
+            <select id="adv-scope" class="field-input filter-select" aria-label="检索范围">
+              <option value="team">检索范围：三人电赛共享池</option>
+              <option value="mine">检索范围：仅我的个人硬件</option>
+            </select>
+            <span id="adv-engine-badge" class="chip chip-loc">离线本地引擎就绪（可右上角配 Key）</span>
+          </div>
+        </div>
+
+        <!-- 子面板 A：复用审查 -->
+        <div id="adv-panel-review" class="advisor-panel">
+          <div class="card-panel">
+            <div class="section-header-row">
+              <h2>描述你想做的作品 / 电赛题，AI 帮你审查硬件复用与缺口</h2>
+              <button id="btn-fill-review-demo" type="button" class="btn-mini">填入电赛视觉小车示例</button>
+            </div>
+            <textarea id="adv-review-input" class="field-textarea" rows="3" placeholder="例如：我想做一个电赛自动追踪激光小车，需要主控、视觉矩形识别、陀螺仪航向保持、双路编码器电机驱动、OLED 显示状态以及稳压供电。"></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+              <button id="btn-run-review" type="button" class="btn btn-primary"><svg class="ui-icon" aria-hidden="true"><use href="#ic-sparkles"/></svg>开始审查硬件复用</button>
+            </div>
+          </div>
+          <div id="adv-review-result" class="hidden"></div>
+        </div>
+
+        <!-- 子面板 B：灵感生成 -->
+        <div id="adv-panel-inspire" class="advisor-panel hidden">
+          <div class="card-panel">
+            <div class="section-header-row">
+              <h2>没有灵感？让 AI 基于你和队友手头的硬件组合出可做项目</h2>
+            </div>
+            <div class="toolbar-row">
+              <input id="adv-inspire-pref" class="field-input" type="text" placeholder="可选偏好：如「适合电赛热身」「¥0 零成本今晚就能搭」「偏控制算法」…" />
+              <button id="btn-run-inspire" type="button" class="btn btn-indigo"><svg class="ui-icon" aria-hidden="true"><use href="#ic-lightbulb"/></svg>基于现有硬件生成灵感</button>
+            </div>
+          </div>
+          <div id="adv-inspire-result" class="ideas-grid"></div>
+        </div>
+      </section>
+
+      <!-- 视图 4：电赛三人小队与在线协同 -->
+      <section id="view-team" class="view-section hidden">
+        <div class="card-panel" style="max-width:880px; margin:0 auto;">
+          <div class="section-header-row">
+            <div>
+              <h2>三人电赛小队 &amp; 在线协同</h2>
+              <p class="subtitle">队友各自注册账号后，输入邀请码加入同一电赛小队，即可共享硬件池与团队 AI 模型；未入队成员账号彼此完全隔离。</p>
+            </div>
+            <div class="member-actions">
+              <button id="btn-open-new-team" type="button" class="btn-mini">+ 创建新小队</button>
+            </div>
+          </div>
+          <div class="inline-action-row" style="margin-top:10px;">
+            <input id="team-invite-input" class="field-input" type="text" placeholder="输入小队邀请码，如 EDC2026" />
+            <button id="btn-join-team" type="button" class="btn btn-indigo">加入小队</button>
+          </div>
+          <div id="teams-container" class="teams-container"></div>
+          <div id="lan-box" class="lan-box"></div>
+        </div>
+      </section>
+
+      <!-- 视图 5：资产动态流水 -->
+      <section id="view-logs" class="view-section hidden">
+        <div class="section-topbar">
+          <div>
+            <h1>硬件全生命周期动态</h1>
+            <p class="subtitle">记录入库积累、项目装配占用、完结拆机归库与烧毁报废。</p>
+          </div>
+          <select id="log-type-filter" class="field-input filter-select" aria-label="按类型筛选">
+            <option value="">全部动态</option>
+            <option value="in">入库积累 (IN)</option>
+            <option value="assemble">项目装配占用</option>
+            <option value="disassemble">拆机归库释放</option>
+            <option value="scrap">损耗报废</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>时间 (UTC)</th>
+                <th>操作人</th>
+                <th>硬件名称</th>
+                <th>动作类型</th>
+                <th>总资产变化</th>
+                <th>关联项目 / 说明</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+          <div id="logs-empty" class="empty-state hidden">暂无资产变动记录。</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 原生 Dialog 1：入库/编辑硬件 -->
+  <dialog id="part-dialog" closedby="any" aria-labelledby="part-dialog-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="part-dialog-title">入库新硬件</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body grid-2">
+        <label class="field-label span-2">硬件名称 *
+          <input id="p-name" class="field-input" type="text" maxlength="120" required autofocus placeholder="如：MSPM0G3507 电赛核心板" />
+        </label>
+        <label class="field-label">规格型号
+          <input id="p-model" class="field-input" type="text" maxlength="80" placeholder="如：STM32F103C8T6 / 精英版" />
+        </label>
+        <label class="field-label">立创编号（选填）
+          <input id="p-lcsc" class="field-input" type="text" maxlength="32" placeholder="如：C8734" />
+        </label>
+        <label class="field-label">自定义分组
+          <select id="p-group" class="field-input"></select>
+        </label>
+        <label class="field-label">所属套装（选填，用于折叠）
+          <input id="p-kit-name" list="kit-name-options" class="field-input" type="text" maxlength="120" placeholder="留空表示独立硬件" />
+        </label>
+        <datalist id="kit-name-options"></datalist>
+        <label class="field-label">持有数量
+          <input id="p-qty" class="field-input" type="number" min="0" value="1" />
+        </label>
+        <label class="field-label">实付 / 参考单价 (¥)
+          <input id="p-price" class="field-input" type="number" min="0" step="0.01" value="0" />
+        </label>
+        <label class="toggle-chip span-2">
+          <input id="p-shared" type="checkbox" checked />
+          <span>向电赛小队队友公开共享此硬件</span>
+        </label>
+        <div class="field-label span-2">
+          <div id="p-manual-upload-controls" style="display:flex; flex-direction:column; gap:5px;">
+            <span>上传本地硬件手册（支持多选，PDF / 图片 / MD / TXT，选填）</span>
+            <input id="p-manual-file" class="field-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.md,.txt" />
+            <div id="p-manual-queue" class="tag-row hidden" style="margin-top:6px;"></div>
+          </div>
+          <div id="p-manual-existing-row" class="section-header-row hidden" style="margin-top:4px; margin-bottom:0;">
+            <span id="p-manual-existing-text" class="subtitle"></span>
+            <button id="btn-part-open-manuals" type="button" class="btn-mini"><svg class="ui-icon" aria-hidden="true"><use href="#ic-book"/></svg>查看 / 管理已上传手册</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer" style="justify-content:space-between;">
+        <div id="part-edit-extra-actions" class="member-actions hidden">
+          <button id="btn-part-delete" type="button" class="btn btn-danger-outline"><svg class="ui-icon" aria-hidden="true"><use href="#ic-trash"/></svg>删除硬件</button>
+          <button id="btn-part-adjust-qty" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-hash"/></svg>调整数量</button>
+        </div>
+        <div class="member-actions" style="margin-left:auto;">
+          <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+          <button id="btn-save-part" type="button" class="btn btn-primary">保存硬件</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 4：调整硬件数量 -->
+  <dialog id="action-dialog" closedby="any" aria-labelledby="action-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="action-title">调整硬件数量</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p id="action-part-label" class="dialog-desc"></p>
+        <label class="field-label">操作类型
+          <select id="act-mode" class="field-input">
+            <option value="in">追加采购入库 (+)</option>
+            <option value="scrap">调试烧毁/报废 (-)</option>
+            <option value="adjust">盘点直接校准为 (=)</option>
+          </select>
+        </label>
+        <label id="act-qty-wrap" class="field-label">数量
+          <input id="act-amount" class="field-input" type="number" min="0" value="1" />
+        </label>
+        <label class="field-label">备注说明
+          <input id="act-note" class="field-input" type="text" placeholder="可选备注" />
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-action" type="button" class="btn btn-primary">确认执行</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 5：编辑自定义分组（新建、拖拽排序、改名、删除） -->
+  <dialog id="group-dialog" closedby="any" aria-labelledby="grp-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="grp-title">编辑自定义分组</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="toolbar-row">
+          <input id="grp-name" class="field-input" type="text" maxlength="40" placeholder="输入新分组名称，如：FPGA开发板 / 无线射频" style="flex:1;" />
+          <button id="btn-confirm-group" type="button" class="btn btn-primary">+ 新建分组</button>
+        </div>
+        <p class="subtitle">按住左侧 <code>☰</code> 可上下拖动调整分组显示顺序，也可以直接删除不需要的分组。</p>
+        <div id="group-manage-list" class="group-manage-list"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="close" formnovalidate class="btn btn-primary">完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 7：新建项目 -->
+  <dialog id="project-dialog" closedby="any" aria-labelledby="prj-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="prj-title">新建硬件原型 / 电赛项目</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-label">项目名称 *
+          <input id="prj-name" class="field-input" type="text" maxlength="120" placeholder="如：2026电赛自动送药小车" required autofocus />
+        </label>
+        <label class="field-label">项目阶段
+          <select id="prj-status" class="field-input">
+            <option value="planning">规划备料中 (Planning)</option>
+            <option value="active">装配调试中 (Active)</option>
+          </select>
+        </label>
+        <label class="field-label">项目简介
+          <textarea id="prj-desc" class="field-textarea" rows="3"></textarea>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-project" type="button" class="btn btn-primary">创建项目</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 8：添加 BOM 物料 -->
+  <dialog id="bom-dialog" closedby="any" aria-labelledby="bom-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="bom-title">添加项目 BOM 器件</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-label">从个人/团队共享池选择（留空可填未建档器件）
+          <select id="bom-part-select" class="field-input"></select>
+        </label>
+        <label class="field-label">器件名称 *
+          <input id="bom-name" class="field-input" type="text" maxlength="120" required autofocus />
+        </label>
+        <div class="grid-2">
+          <label class="field-label">规格型号
+            <input id="bom-spec" class="field-input" type="text" maxlength="80" />
+          </label>
+          <label class="field-label">立创编号
+            <input id="bom-lcsc" class="field-input" type="text" maxlength="32" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field-label">需求数量 *
+            <input id="bom-qty" class="field-input" type="number" min="1" value="1" required />
+          </label>
+          <label class="field-label">参考单价 (¥)
+            <input id="bom-price" class="field-input" type="number" min="0" step="0.01" value="0" />
+          </label>
+        </div>
+        <label class="field-label">用途备注
+          <input id="bom-note" class="field-input" type="text" maxlength="300" />
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-bom" type="button" class="btn btn-primary">添加</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 9：创建三人小队 -->
+  <dialog id="team-dialog" closedby="any" aria-labelledby="team-dlg-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="team-dlg-title">创建新协作小队</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-label">小队名称 *
+          <input id="team-name-input" class="field-input" type="text" maxlength="60" placeholder="如：嵌入式控制备赛二组" required autofocus />
+        </label>
+        <label class="field-label">小队说明
+          <input id="team-desc-input" class="field-input" type="text" maxlength="300" />
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-team" type="button" class="btn btn-primary">创建小队</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 9B：注册新成员 -->
+  <dialog id="user-dialog" closedby="any" aria-labelledby="user-dlg-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="user-dlg-title">注册新队友 / 新成员</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">注册后会自动切换为当前视角，方便用邀请码加入小队或由队长拉入小队协同管理硬件。</p>
+        <label class="field-label">成员姓名 / 昵称 *
+          <input id="user-name-input" class="field-input" type="text" maxlength="40" placeholder="如：赵同学" required autofocus />
+        </label>
+        <label class="field-label">分工方向
+          <input id="user-role-input" class="field-input" type="text" maxlength="40" value="硬件开发" placeholder="如：电源与PCB / 控制算法" />
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-user" type="button" class="btn btn-primary">确认注册并切换视角</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 10：AI 与 MCP 设置 -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title" class="dialog-wide">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="settings-title">AI 与 MCP 设置</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="segmented" role="tablist" aria-label="AI 与 MCP 设置选项卡" style="align-self:flex-start;">
+          <button type="button" role="tab" class="seg-btn active" data-settings-tab="ai" aria-selected="true"><svg class="ui-icon" aria-hidden="true"><use href="#ic-sparkles"/></svg>AI 模型配置</button>
+          <button type="button" role="tab" class="seg-btn" data-settings-tab="mcp" aria-selected="false"><svg class="ui-icon" aria-hidden="true"><use href="#ic-plug"/></svg>MCP 接入与调试</button>
+        </div>
+
+        <div id="settings-tab-ai" class="settings-tab-panel">
+          <p class="dialog-desc">支持 DeepSeek / 通义千问 / Kimi / Gemini 等任意 OpenAI 兼容在线接口；配置后供「AI 硬件顾问」调用，并可共享给同队队友。</p>
+          <div class="card-panel" style="padding:12px;">
+            <div class="section-header-row">
+              <strong>已保存的模型配置（<span id="ai-models-count">0</span>）</strong>
+              <button id="btn-new-ai-model" type="button" class="btn-mini chip-indigo">+ 添加新模型</button>
+            </div>
+            <ul id="ai-models-list" class="simple-list" style="margin-top:8px;"></ul>
+          </div>
+          <div id="ai-model-form-card" class="card-panel hidden" style="padding:12px;">
+            <div class="section-header-row" style="margin-bottom:8px;">
+              <strong id="ai-model-form-title">新增模型配置</strong>
+              <button id="btn-cancel-ai-model" type="button" class="btn-mini">取消</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <label class="field-label">配置名称（选填，留空默认模型名）
+                <input id="set-model-name" class="field-input" type="text" maxlength="80" placeholder="如：DeepSeek Flash / 通义千问" />
+              </label>
+              <label class="field-label">API Base URL *
+                <input id="set-base-url" class="field-input" type="url" placeholder="https://api.deepseek.com/v1" />
+              </label>
+              <label class="field-label">模型名称 *
+                <input id="set-model" class="field-input" type="text" placeholder="deepseek-chat" />
+              </label>
+              <label class="field-label">API Key *（编辑时留空保留原密钥）
+                <input id="set-api-key" class="field-input" type="password" autocomplete="off" placeholder="sk-..." />
+              </label>
+              <p id="set-key-status" class="subtitle"></p>
+              <label class="toggle-chip">
+                <input id="set-model-shared" type="checkbox" checked />
+                <span>允许同队队友共享使用此模型（不展示明文密钥）</span>
+              </label>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+                <button id="btn-save-settings" type="button" class="btn btn-primary">添加并启用模型</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="settings-tab-mcp" class="settings-tab-panel hidden">
+          <p class="dialog-desc">复制下方配置到你的编程 Agent / Claude / Cursor / Codex MCP 配置文件，即可使用精简后的 2 个核心能力：写入时由 Agent 解析本地文档并引导提问后推送到 VPS；写代码时直接读取我有哪些可用硬件与数据手册。</p>
+          <div class="section-header-row">
+            <strong>MCP 客户端 JSON 配置（stdio 模式）</strong>
+            <button id="btn-copy-mcp" type="button" class="btn-mini"><svg class="ui-icon" aria-hidden="true"><use href="#ic-copy"/></svg>一键复制 JSON</button>
+          </div>
+          <pre id="mcp-config-pre" class="code-pre"></pre>
+          <strong>已暴露的 2 个核心 MCP 工具（写入文档引导推送 VPS + 读取可用硬件供写代码调用）：</strong>
+          <div id="mcp-tools-list" class="mcp-tools-grid"></div>
+          <div class="card-panel" style="margin-top:6px;">
+            <div class="section-header-row">
+              <strong style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" aria-hidden="true"><use href="#ic-zap"/></svg>实时沙盒测试（模拟写代码 Agent 调用 <code>read_hardware_inventory</code>）</strong>
+              <button id="btn-test-mcp" type="button" class="btn btn-indigo">运行一次 MCP 工具测试</button>
+            </div>
+            <pre id="mcp-test-output" class="code-pre hidden" style="margin-top:8px;"></pre>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer" style="justify-content:space-between;">
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" title="查看 FastAPI 自动生成的 OpenAPI 3.1 交互式接口文档">OpenAPI 接口文档 (/docs) ↗</a>
+        <button id="btn-settings-cancel" type="submit" value="cancel" formnovalidate class="btn btn-primary">关闭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" popover="manual" role="region" aria-label="系统提示" aria-live="polite"></div>
+
+  <!-- 原生 Dialog 11：硬件手册中心（本地 PDF/引脚图上传 + 在线预览） -->
+  <dialog id="manual-dialog" closedby="any" aria-labelledby="manual-dlg-title" class="dialog-wide">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="manual-dlg-title">硬件手册</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div id="man-readonly-notice" class="subtitle hidden" style="padding:8px 10px; background:var(--blue-soft); border-radius:8px; color:var(--text);"></div>
+        <div id="man-upload-panel" class="card-panel" style="padding:12px;">
+          <div class="section-header-row" style="margin-bottom:8px;">
+            <strong style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" aria-hidden="true"><use href="#ic-upload"/></svg>上传硬件手册 / 引脚图（存至 PartBox 服务器，同队成员随时在线预览与下载）</strong>
+            <span class="subtitle">支持多选 · PDF / PNG / JPG / WebP / MD / TXT（单文件 ≤25MB）</span>
+          </div>
+          <div class="toolbar-row">
+            <input id="man-file-input" class="field-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.md,.txt" style="flex:1.2;" />
+            <input id="man-file-title" class="field-input" type="text" maxlength="120" placeholder="手册标题（单文件生效，留空默认文件名）" style="flex:1;" />
+            <button id="btn-upload-manual" type="button" class="btn btn-primary">上传文件</button>
+          </div>
+          <div id="man-file-queue" class="tag-row hidden" style="margin-top:6px;"></div>
+        </div>
+
+        <div>
+          <strong style="font-size:13px;">已上传本地手册：</strong>
+          <div id="man-list" class="manual-list" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="man-preview-box" class="manual-preview-box hidden"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="close" formnovalidate class="btn btn-primary">关闭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 12：通用二次确认弹窗 -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="confirm-title">确认操作</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p id="confirm-message" class="dialog-desc" style="font-size:13.5px; color:var(--text);"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-primary" autofocus>确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 13：账号登录 / 注册 / 免注册体验 -->
+  <dialog id="auth-dialog" closedby="none" aria-labelledby="auth-dlg-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="auth-dlg-title">登录 PartBox 或免注册体验</h1>
+        <button id="btn-auth-close" type="submit" value="cancel" formnovalidate class="icon-btn hidden" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="segmented" role="tablist" aria-label="认证模式" style="align-self:flex-start;">
+          <button type="button" role="tab" class="seg-btn active" data-auth-tab="login" aria-selected="true">账号登录</button>
+          <button type="button" role="tab" class="seg-btn" data-auth-tab="register" aria-selected="false">注册新账号</button>
+        </div>
+
+        <div id="auth-panel-login" style="display:flex; flex-direction:column; gap:10px;">
+          <p class="dialog-desc">每个账号的硬件、手册与 AI 密钥彼此独立；加入小队后自动共享给队友。</p>
+          <label class="field-label">账号名 *
+            <input id="login-username" class="field-input" type="text" maxlength="40" autocomplete="username" placeholder="输入账号名，如 captain" />
+          </label>
+          <label class="field-label">密码
+            <input id="login-password" class="field-input" type="password" autocomplete="current-password" placeholder="输入账号密码" />
+          </label>
+          <button id="btn-login-submit" type="button" class="btn btn-primary">登录进入工作台</button>
+        </div>
+
+        <div id="auth-panel-register" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <p class="dialog-desc">注册独立账号（账号名不可重复，密码不做格式限制），之后可凭邀请码加入队友小队。</p>
+          <label class="field-label">账号名（唯一，不可重复）*
+            <input id="reg-username" class="field-input" type="text" maxlength="40" autocomplete="username" placeholder="如：zhao2026" />
+          </label>
+          <label class="field-label">密码（不做长度/格式限制）
+            <input id="reg-password" class="field-input" type="password" autocomplete="new-password" placeholder="任意密码均可" />
+          </label>
+          <label class="field-label">显示昵称（选填）
+            <input id="reg-name" class="field-input" type="text" maxlength="40" placeholder="如：赵同学（留空默认账号名）" />
+          </label>
+          <label class="field-label">电赛分工（选填）
+            <input id="reg-role" class="field-input" type="text" maxlength="40" value="硬件开发" placeholder="如：硬件与PCB / 控制算法" />
+          </label>
+          <button id="btn-register-submit" type="button" class="btn btn-primary">注册并登录</button>
+        </div>
+
+        <div class="card-panel" style="padding:12px; margin-top:4px; background:var(--blue-soft);">
+          <strong style="font-size:13px; display:block; margin-bottom:4px;">不想注册？直接体验沙盒模式</strong>
+          <p class="subtitle" style="margin-bottom:8px;">进入独立临时沙盒库（不含任何个人密钥与真实数据），<strong>关闭网页后数据自动清空</strong>。</p>
+          <button id="btn-guest-start" type="button" class="btn btn-indigo" style="width:100%;"><svg class="ui-icon" aria-hidden="true"><use href="#ic-flask"/></svg>免注册直接体验（关闭网页数据自动消失）</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 14：个人中心（账号信息、修改密码、退出登录） -->
+  <dialog id="profile-dialog" closedby="any" aria-labelledby="profile-dlg-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="profile-dlg-title">个人中心</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="profile-hero">
+          <div id="profile-avatar" class="profile-avatar" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#ic-user"/></svg></div>
+          <div class="profile-meta">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="profile-name" style="font-size:15px;">未登录</strong>
+              <span id="profile-role-badge" class="chip chip-indigo">成员</span>
+            </div>
+            <div id="profile-username" class="subtitle" style="margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <div id="profile-info-section" class="card-panel" style="padding:12px;">
+          <strong style="display:block; font-size:13px; margin-bottom:8px;">修改账号名称与资料</strong>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <label class="field-label">账号名（登录用，不可重复）*
+              <input id="profile-edit-username" class="field-input" type="text" maxlength="40" autocomplete="username" />
+            </label>
+            <div class="grid-2">
+              <label class="field-label">显示昵称
+                <input id="profile-edit-name" class="field-input" type="text" maxlength="40" />
+              </label>
+              <label class="field-label">电赛分工
+                <input id="profile-edit-role" class="field-input" type="text" maxlength="40" />
+              </label>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button id="btn-save-profile" type="button" class="btn btn-primary">保存资料</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-pwd-section" class="card-panel" style="padding:12px;">
+          <strong style="display:block; font-size:13px; margin-bottom:8px;">修改登录密码</strong>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <label class="field-label">原密码
+              <input id="pwd-old" class="field-input" type="password" autocomplete="current-password" placeholder="输入当前密码" />
+            </label>
+            <label class="field-label">新密码（不做格式限制）
+              <input id="pwd-new" class="field-input" type="password" autocomplete="new-password" placeholder="输入新密码" />
+            </label>
+            <div style="display:flex; justify-content:flex-end;">
+              <button id="btn-confirm-pwd" type="button" class="btn btn-primary">确认修改密码</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-guest-section" class="card-panel hidden" style="padding:12px; background:var(--blue-soft);">
+          <strong style="display:block; font-size:13px; margin-bottom:4px;">当前处于免注册体验模式</strong>
+          <p class="subtitle" style="margin-bottom:8px;">关闭网页后体验数据会自动清空，登录或注册正式账号后可永久保存硬件库并与队友共享。</p>
+          <button id="btn-profile-go-auth" type="button" class="btn btn-indigo">登录 / 注册正式账号</button>
+        </div>
+      </div>
+      <div class="dialog-footer" style="justify-content:space-between;">
+        <div class="member-actions">
+          <button id="btn-logout" type="button" class="btn btn-danger-outline">退出登录</button>
+          <button id="btn-replay-tour" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-compass"/></svg>功能指引</button>
+        </div>
+        <button type="submit" value="close" formnovalidate class="btn btn-ghost">关闭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 15A：新建套装（勾选已有散件打包 / 批量录入新硬件） -->
+  <dialog id="kit-create-dialog" closedby="any" aria-labelledby="kit-create-dlg-title" class="dialog-wide">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="kit-create-dlg-title">新建硬件套装</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="grid-2">
+          <label class="field-label">套装名称 *
+            <input id="kit-create-name" class="field-input" type="text" maxlength="120" required autofocus placeholder="如：正点原子 STM32 精英版套件" />
+          </label>
+          <label class="field-label">套装实付总价 (¥)
+            <input id="kit-create-price" class="field-input" type="number" min="0" step="0.01" value="0" placeholder="按件数自动分摊到套装内硬件" />
+          </label>
+        </div>
+
+        <label class="toggle-chip">
+          <input id="kit-create-shared" type="checkbox" checked />
+          <span>向电赛小队队友公开共享此套装</span>
+        </label>
+
+        <div class="card-panel" style="padding:12px;">
+          <div class="section-header-row" style="margin-bottom:8px;">
+            <strong>方式一：直接添加套装内的新硬件</strong>
+            <button id="btn-kit-add-row" type="button" class="btn-mini chip-indigo">+ 添加一行</button>
+          </div>
+          <div id="kit-create-rows" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div id="kit-attach-section" class="card-panel" style="padding:12px;">
+          <div class="section-header-row" style="margin-bottom:6px;">
+            <strong>方式二：从我现有的独立硬件中勾选打包（选填）</strong>
+            <span id="kit-attach-count" class="subtitle">已选 0 项</span>
+          </div>
+          <div id="kit-attach-list" style="max-height:160px; overflow:auto; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-confirm-kit-create" type="button" class="btn btn-primary">创建套装</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 15B：编辑套装（改名称、改总价、删除整套） -->
+  <dialog id="kit-edit-dialog" closedby="any" aria-labelledby="kit-edit-dlg-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="kit-edit-dlg-title">编辑套装</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p id="kit-edit-dlg-desc" class="dialog-desc"></p>
+        <label class="field-label">套装名称 *
+          <input id="kit-edit-name-input" class="field-input" type="text" maxlength="120" required autofocus />
+        </label>
+        <label class="field-label">套装总价 (¥) *
+          <input id="kit-edit-price-input" class="field-input" type="number" min="0" step="0.01" required />
+        </label>
+      </div>
+      <div class="dialog-footer" style="justify-content:space-between;">
+        <div class="member-actions">
+          <button id="btn-kit-delete" type="button" class="btn btn-danger-outline"><svg class="ui-icon" aria-hidden="true"><use href="#ic-trash"/></svg>删除套装</button>
+          <button id="btn-kit-add-part" type="button" class="btn btn-ghost">+ 往套装添加硬件</button>
+        </div>
+        <div class="member-actions" style="margin-left:auto;">
+          <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+          <button id="btn-confirm-kit-edit" type="button" class="btn btn-primary">保存套装</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 15C：管理员编辑任意账号名称与密码 -->
+  <dialog id="admin-edit-user-dialog" closedby="any" aria-labelledby="adm-edit-title">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="adm-edit-title">编辑账号与密码</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field-label">账号名（登录用，不可重复）*
+          <input id="adm-edit-username" class="field-input" type="text" maxlength="40" required autofocus />
+        </label>
+        <label class="field-label">登录密码（不做格式限制）
+          <input id="adm-edit-password" class="field-input" type="text" autocomplete="off" placeholder="留空表示设为空密码" />
+        </label>
+        <div class="grid-2">
+          <label class="field-label">显示昵称
+            <input id="adm-edit-name" class="field-input" type="text" maxlength="40" />
+          </label>
+          <label class="field-label">电赛分工
+            <input id="adm-edit-role" class="field-input" type="text" maxlength="40" />
+          </label>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" formnovalidate class="btn btn-ghost">取消</button>
+        <button id="btn-adm-save-user" type="button" class="btn btn-primary">保存修改</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 原生 Dialog 15：管理员账号与密码管理台 -->
+  <dialog id="admin-dialog" closedby="any" aria-labelledby="admin-dlg-title" class="dialog-wide">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="admin-dlg-title">管理员控制台 — 账号、密码与视角调试</h1>
+        <button type="submit" value="cancel" formnovalidate class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input id="admin-user-search" class="field-input" type="search" placeholder="按账号名、昵称或小队搜索…" aria-label="搜索系统账号" />
+          </div>
+          <span id="admin-users-summary" class="subtitle"></span>
+          <button id="btn-admin-refresh" type="button" class="btn btn-ghost"><svg class="ui-icon" aria-hidden="true"><use href="#ic-refresh"/></svg>刷新列表</button>
+        </div>
+        <div class="table-card" style="box-shadow:none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>账号名</th>
+                <th>登录密码</th>
+                <th>昵称 / 分工</th>
+                <th>所属小队</th>
+                <th>资产数</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+          <div id="admin-users-empty" class="empty-state hidden">没有匹配的账号记录。</div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="close" formnovalidate class="btn btn-primary">关闭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 交互式功能指引（聚光灯 + 下一步气泡卡片，Top Layer popover 可覆盖打开的模态框） -->
+  <div id="tour-layer" class="tour-layer hidden" popover="manual" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div id="tour-backdrop" class="tour-backdrop"></div>
+    <div id="tour-spotlight" class="tour-spotlight hidden"></div>
+    <div id="tour-popover" class="tour-popover">
+      <div class="tour-popover-head">
+        <span id="tour-step-badge" class="chip chip-indigo">1 / 7</span>
+        <button id="btn-tour-skip" type="button" class="btn-mini">跳过指引</button>
+      </div>
+      <h2 id="tour-title" class="tour-title"></h2>
+      <p id="tour-desc" class="tour-desc"></p>
+      <div id="tour-tip" class="tour-tip"></div>
+      <div class="tour-popover-foot">
+        <div id="tour-dots" class="tour-dots" aria-hidden="true"></div>
+        <div class="member-actions">
+          <button id="btn-tour-prev" type="button" class="btn btn-ghost">上一步</button>
+          <button id="btn-tour-next" type="button" class="btn btn-primary">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js?v=20261215z8"></script>
+</body>
+</html>
