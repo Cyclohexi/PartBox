@@ -1,0 +1,14 @@
+services:
+  partbox:
+    build: .
+    image: partbox:3.4.0
+    container_name: partbox
+    restart: unless-stopped
+    ports:
+      - "${PARTBOX_PORT:-8000}:8000"
+    environment:
+      # Change this before exposing PartBox to the public internet
+      PARTBOX_ADMIN_PASSWORD: "${PARTBOX_ADMIN_PASSWORD:-admin123}"
+    volumes:
+      # Persists SQLite database (partbox.db) and uploaded datasheets (manuals/)
+      - ./data:/app/data
